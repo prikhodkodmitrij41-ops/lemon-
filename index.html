@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemon AI — игры, созданные с ИИ</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1208;--card:#172010;--line:#33421f;--text:#f6f9e8;--mute:#a7b490;--lemon:#ffe53b;--lime:#a6e635}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;color:var(--text);font:15px/1.55 Onest,system-ui,sans-serif;background:radial-gradient(700px 500px at 85% -5%,#ffe53b30,transparent 70%),radial-gradient(600px 500px at -5% 35%,#a6e63522,transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:1180px;margin:auto;padding:20px}
+header,.tools,.user,.meta,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.meta,.bar{justify-content:space-between}
+header{position:sticky;top:12px;z-index:3;padding:10px 12px 10px 18px;background:#172010cc;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:99px}
+.logo{display:flex;align-items:center;gap:12px;font:800 18px Unbounded,sans-serif}
+.lemon{display:inline-block;width:34px;height:26px;border-radius:70% 30% 70% 30%/70% 40% 60% 30%;background:radial-gradient(circle at 35% 30%,#fffbd0,var(--lemon) 45%,#e5b800);box-shadow:0 0 22px #ffe53b88;rotate:-12deg}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:10px 18px;transition:.2s}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--lemon);translate:0 -2px}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.primary{background:linear-gradient(135deg,var(--lemon),var(--lime));border-color:transparent;color:#16200a;box-shadow:0 6px 24px #ffe53b44}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:30px;padding:64px 8px 40px}
+.hero h1{font:800 clamp(30px,5.4vw,60px)/1.12 Unbounded,sans-serif}
+.hero p{color:var(--mute);font-size:18px;margin-top:18px;max-width:46ch}
+.slice{width:min(300px,100%);aspect-ratio:1;margin:auto;border-radius:50%;border:16px solid var(--lemon);background:radial-gradient(circle,#fffbe0 0 9%,transparent 10%),repeating-conic-gradient(#fffbe0 0 4deg,#ffe96b 4deg 45deg);box-shadow:0 0 0 7px #fffbe0 inset,0 30px 90px #ffe53b55;animation:spin 40s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.tools{margin-bottom:22px;padding:14px;background:#17201099;border:1px solid var(--line);border-radius:28px}
+#search{flex:1;min-width:200px;background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--lemon);border-color:var(--lemon);color:#16200a;box-shadow:0 0 20px #ffe53b55}
+#stats{display:inline-block;color:var(--lemon);font-weight:600}
+.meta{color:var(--mute);font-size:13px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;margin-top:16px}
+.game{padding:0;text-align:left;overflow:hidden;border-radius:26px;background:linear-gradient(160deg,#222e16,var(--card))}
+.game:hover{translate:0 -8px;box-shadow:0 18px 45px #ffe53b33}
+.game img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;transition:.4s}
+.game:hover img{scale:1.07}
+.game b{display:block;position:relative;background:var(--card);padding:14px 18px 2px;font:600 15px Unbounded,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.game .meta{position:relative;background:var(--card);padding:6px 18px 16px}
+.meta span:first-child:not(button){color:var(--lime);font-weight:600}
+#empty{text-align:center;color:var(--mute);padding:60px 20px;margin-top:16px;border:2px dashed var(--line);border-radius:30px;font-size:17px}
+#empty::before{content:"🍋";display:block;font-size:60px;margin-bottom:10px}
+footer{text-align:center;color:var(--mute);padding:50px 0 10px}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--lemon);border-radius:28px;padding:28px;width:min(440px,92vw);margin:auto;box-shadow:0 0 60px #ffe53b33}
+dialog::backdrop{background:#050803cc;backdrop-filter:blur(6px)}
+form label{display:block;margin-bottom:14px;color:var(--mute)}
+form input,form select{display:block;width:100%;margin-top:5px;color:var(--text);background:var(--bg);border-radius:14px}
+#player{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:5}
+.bar{padding:8px 14px;background:var(--card);border-bottom:2px solid var(--lemon);flex-wrap:nowrap}
+iframe{flex:1;border:0;width:100%;background:#fff}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50%;width:max-content;max-width:90vw;background:var(--lemon);color:#16200a;font-weight:600;border-radius:20px;padding:12px 20px;z-index:10}
+@media(max-width:700px){header{position:static;border-radius:24px}.hero{grid-template-columns:1fr;padding-top:36px}.slice{width:180px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#publishBtn{position:fixed;right:22px;bottom:22px;z-index:4;width:58px;height:58px;padding:0;border-radius:50%;font:400 34px/1 system-ui;animation:pulse 2s infinite}
+#publishBtn:hover{rotate:90deg;scale:1.12}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffe53baa}100%{box-shadow:0 0 0 20px #ffe53b00}}
+.hero h1{background:linear-gradient(100deg,#fff 20%,var(--lemon) 40%,var(--lime) 60%,#fff 80%);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.slice{animation:spin 18s linear infinite,glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 7px #fffbe0 inset,0 0 110px #ffe53baa}}
+.lemon{animation:wiggle 2.5s ease-in-out infinite}
+@keyframes wiggle{50%{rotate:14deg;scale:1.15}}
+.game{position:relative;animation:pop .5s backwards}
+@keyframes pop{from{opacity:0;scale:.8}}
+.game::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(240px circle at var(--x,50%) var(--y,50%),#ffe53b40,transparent 70%)}
+.game:hover::after{opacity:1}
+.fx{position:fixed;left:0;top:0;pointer-events:none;z-index:9;line-height:1}
+.bg{z-index:-1;opacity:.22;top:-60px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+#glow{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px;border-radius:50%;background:radial-gradient(#ffe53b1c,transparent 65%);pointer-events:none;z-index:-1}
+@media(prefers-reduced-motion:reduce){.bg,#glow{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="lemon"></span>Lemon AI</div>
+    <div class="user">
+      <span id="who"></span>
+      
+      <button id="authBtn">Войти через Google</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div>
+      <h1>Супер крутые игры от ИИ</h1>
+      <p>Играйте прямо в браузере или опубликуйте свою игру, созданную с GPT, Claude или Gemini.</p>
+    </div>
+    <div class="slice" aria-hidden="true"></div>
+  </section>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию">
+    <button class="chip" data-m="" aria-pressed="true">Все</button>
+    <button class="chip" data-m="GPT" aria-pressed="false">GPT</button>
+    <button class="chip" data-m="Claude" aria-pressed="false">Claude</button>
+    <button class="chip" data-m="Gemini" aria-pressed="false">Gemini</button>
+  </div>
+  <p id="stats"></p>
+  <main id="grid"></main>
+  <p id="empty">Загрузка…</p>
+  <footer>Lemon AI</footer>
+</div>
+
+<dialog id="dlg">
+  <form id="form">
+    <label>Название<input name="title" maxlength="60" required></label>
+    <label>Модель ИИ<select name="model"><option>GPT</option><option>Claude</option><option>Gemini</option></select></label>
+    <label>Обложка (PNG, JPG, WebP, до 2 МБ)<input name="cover" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+    <label>Файл игры (.html, до 5 МБ)<input name="game" type="file" accept=".html,text/html" required></label>
+    <div class="meta">
+      <button type="button" id="cancel">Отмена</button>
+      <button class="primary" id="send">Publish</button>
+    </div>
+  </form>
+</dialog>
+
+<button id="publishBtn" class="primary" aria-label="Добавить игру" title="Добавить игру">+</button>
+
+<div id="player" hidden>
+  <div class="bar"><b id="playTitle"></b><button id="close">Закрыть</button></div>
+  <!-- без allow-same-origin: чужая игра не получит доступ к сессии пользователя -->
+  <iframe id="frame" title="Игра" sandbox="allow-scripts allow-pointer-lock allow-modals" allow="fullscreen; gamepad; autoplay"></iframe>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ===== ВСТАВЬТЕ СВОИ ДАННЫЕ: Supabase → Project Settings → API =====
+const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+const SUPABASE_KEY = 'YOUR-ANON-OR-PUBLISHABLE-KEY';
+// ===================================================================
+
+const $ = id => document.getElementById(id);
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const fileUrl = path => sb.storage.from('games').getPublicUrl(path).data.publicUrl;
+let games = [], user = null, model = '', timer, opened = 0;
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').hidden = true, 5000);
+}
+
+function el(tag, props) {
+  return Object.assign(document.createElement(tag), props);
+}
+
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const list = games.filter(g => (!model || g.model === model) && g.title.toLowerCase().includes(q));
+  $('grid').replaceChildren(...list.map(g => {
+    const card = el('button', { className: 'game', onclick: () => play(g) });
+    const meta = el('span', { className: 'meta' });
+    meta.append(el('span', { textContent: g.model }), el('span', { textContent: 'Запусков: ' + g.plays }));
+    card.append(el('img', { src: fileUrl(g.cover_path), alt: '', loading: 'lazy' }),
+                el('b', { textContent: g.title }), meta);
+    return card;
+  }));
+  $('stats').textContent = `Игр: ${games.length}. Всего запусков: ${games.reduce((s, g) => s + g.plays, 0)}`;
+  $('empty').hidden = list.length > 0;
+  $('empty').textContent = games.length ? 'Ничего не найдено. Измените поиск или фильтр.'
+                                        : 'Пока нет ни одной игры. Нажмите Publish и добавьте первую.';
+}
+
+async function load() {
+  const { data, error } = await sb.from('games').select('*').order('created_at', { ascending: false });
+  if (error) { $('empty').textContent = 'Не удалось загрузить каталог. Проверьте URL, ключ и SQL.'; return toast(error.message); }
+  games = data;
+  render();
+}
+
+// В изолированном iframe localStorage недоступен, поэтому подменяем его памятью
+const shim = `<script>(()=>{const m={};Object.defineProperty(window,'localStorage',{value:{
+getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},
+clear:()=>{for(const k in m)delete m[k]}}})})()<\/script>`;
+
+async function play(g) {
+  const id = ++opened;
+  $('playTitle').textContent = g.title;
+  $('frame').srcdoc = '<p style="font-family:sans-serif">Загрузка…</p>';
+  $('player').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('player').requestFullscreen?.().catch(() => {});
+  try {
+    const res = await fetch(fileUrl(g.game_path));
+    if (!res.ok) throw new Error();
+    const html = await res.text();
+    if (id !== opened) return; // игру уже закрыли
+    const tag = html.match(/<head(\s[^>]*)?>/i) || html.match(/<!doctype[^>]*>/i);
+    const pos = tag ? tag.index + tag[0].length : 0;
+    $('frame').srcdoc = html.slice(0, pos) + shim + html.slice(pos);
+    $('frame').focus();
+    const { error } = await sb.rpc('increment_plays', { game_id: g.id });
+    if (!error) { g.plays++; render(); }
+  } catch {
+    closePlayer();
+    toast('Не удалось открыть игру. Попробуйте ещё раз.');
+  }
+}
+
+function closePlayer() {
+  opened++;
+  $('player').hidden = true;
+  $('frame').srcdoc = '';
+  document.body.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen();
+}
+
+function signIn() {
+  if (location.protocol === 'file:') return { error: { message: 'Вход не работает из файла. Откройте сайт через http://localhost:8000' } };
+  if (SUPABASE_URL.includes('YOUR-PROJECT')) return { error: { message: 'Сначала вставьте свои SUPABASE_URL и ключ в index.html' } };
+  return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+}
+
+sb.auth.onAuthStateChange((_event, session) => {
+  user = session?.user ?? null;
+  $('who').textContent = user ? (user.user_metadata.full_name || user.email) : '';
+  $('authBtn').textContent = user ? 'Выйти' : 'Войти через Google';
+});
+
+$('authBtn').onclick = async () => {
+  const { error } = user ? await sb.auth.signOut() : await signIn();
+  if (error) toast(error.message);
+};
+$('publishBtn').onclick = () => user ? $('dlg').showModal() : toast('Сначала войдите через Google.');
+$('cancel').onclick = () => $('dlg').close();
+$('close').onclick = closePlayer;
+$('search').oninput = render;
+document.querySelectorAll('.chip').forEach(chip => chip.onclick = () => {
+  model = chip.dataset.m;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === chip));
+  render();
+});
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const cover = f.cover.files[0], game = f.game.files[0], title = f.title.value.trim();
+  const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[cover.type];
+  if (!title) return alert('Введите название.');
+  if (!ext || cover.size > 2 * 1024 * 1024) return alert('Обложка: PNG, JPG или WebP до 2 МБ.');
+  if (!/\.html?$/i.test(game.name) || game.size > 5 * 1024 * 1024) return alert('Игра: файл .html до 5 МБ.');
+
+  $('send').disabled = true;
+  $('send').textContent = 'Загрузка…';
+  const base = `${user.id}/${crypto.randomUUID()}`;
+  const cover_path = `${base}/cover.${ext}`, game_path = `${base}/game.html`;
+  const bucket = sb.storage.from('games');
+  try {
+    let r = await bucket.upload(cover_path, cover, { contentType: cover.type });
+    if (r.error) throw r.error;
+    r = await bucket.upload(game_path, new Blob([game], { type: 'text/html' }), { contentType: 'text/html' });
+    if (r.error) throw r.error;
+    r = await sb.from('games').insert({ title, model: f.model.value, cover_path, game_path });
+    if (r.error) throw r.error;
+    e.target.reset();
+    $('dlg').close();
+    toast('Игра опубликована.');
+    burst(innerWidth / 2, innerHeight / 2, 60);
+    load();
+  } catch (err) {
+    await bucket.remove([cover_path, game_path]); // не оставляем «осиротевшие» файлы
+    alert('Не удалось опубликовать: ' + err.message);
+  } finally {
+    $('send').disabled = false;
+    $('send').textContent = 'Publish';
+  }
+};
+
+// ===== Эффекты =====
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function burst(x, y, count = 10) {
+  if (calm) return;
+  for (let i = 0; i < count; i++) {
+    const p = el('span', { className: 'fx', textContent: ['🍋', '✨', '💛'][i % 3] });
+    document.body.append(p);
+    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 90;
+    p.animate([
+      { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d}px) scale(.3) rotate(220deg)`, opacity: 0 }
+    ], { duration: 800, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
+  }
+}
+
+// падающие лимоны на фоне
+for (let i = 0; i < 16; i++) {
+  const p = el('span', { className: 'fx bg', textContent: '🍋' });
+  p.style.cssText = `left:${Math.random() * 98}vw;font-size:${14 + Math.random() * 28}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:-${Math.random() * 20}s`;
+  document.body.append(p);
+}
+const glow = el('div', { id: 'glow' });
+document.body.append(glow);
+
+document.addEventListener('click', e => { if (e.clientX && !e.target.closest('dialog')) burst(e.clientX, e.clientY); });
+
+// свечение за курсором и 3D-наклон карточек
+document.addEventListener('pointermove', e => {
+  glow.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+  const card = e.target.closest('.game');
+  if (!card || calm) return;
+  const r = card.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  card.style.setProperty('--x', x + 'px');
+  card.style.setProperty('--y', y + 'px');
+  card.style.transform = `perspective(700px) rotateY(${(x / r.width - .5) * 10}deg) rotateX(${(.5 - y / r.height) * 10}deg)`;
+});
+$('grid').addEventListener('pointerout', e => {
+  const card = e.target.closest('.game');
+  if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+});
+
+load();
+</script>
+</body>
+</html>
